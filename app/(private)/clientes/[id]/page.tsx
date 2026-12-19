@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerCliente } from "@/lib/supabase/clientes-data";
+import { FotoUploader } from "./foto-uploader";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,8 @@ function Dato({ label, value }: { label: string; value: string | null }) {
 
 export default async function ClientePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await obtenerCliente(decodeURIComponent(id));
+  const idReal = decodeURIComponent(id);
+  const res = await obtenerCliente(idReal);
   if (!res) notFound();
   const { cliente: c, participaciones } = res;
 
@@ -26,14 +28,17 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       </Link>
 
       <div className="flex items-center gap-5">
-        {c.foto_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.foto_url} alt={c.nombre} className="h-24 w-24 rounded-full object-cover" />
-        ) : (
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-slate-800 text-3xl font-bold text-cyan-400">
-            {c.nombre.charAt(0).toUpperCase()}
-          </div>
-        )}
+        <div>
+          {c.foto_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={c.foto_url} alt={c.nombre} className="h-24 w-24 rounded-full object-cover" />
+          ) : (
+            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-slate-800 text-3xl font-bold text-cyan-400">
+              {c.nombre.charAt(0).toUpperCase()}
+            </div>
+          )}
+          {idReal.startsWith("tp:") ? null : <FotoUploader jugadorId={c.id} />}
+        </div>
         <div>
           <h2 className="text-3xl font-bold text-white">{c.nombre}</h2>
           {c.nickname ? <p className="text-slate-400">{c.nickname}</p> : null}

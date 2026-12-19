@@ -61,20 +61,22 @@ export async function listarClientes(): Promise<Cliente[]> {
 export async function obtenerCliente(id: string): Promise<{ cliente: Cliente; participaciones: Participacion[] } | null> {
   const supabase = await createClient();
   let cliente: Cliente | null = null;
-  let filas: Fila[] = [];
+  let clave = id;
 
   if (id.startsWith("tp:")) {
     const { data: parts } = await supabase.from("torneo_participantes").select("*");
-    filas = ((parts ?? []) as Fila[]).filter((p) => claveParticipante(p) === id);
-    if (filas.length === 0) return null;
-    cliente = aCliente(filas[0], id);
+    const m = ((parts ?? []) as Fila[]).filter((p) => claveParticipante(p) === id);
+    if (m.length === 0) return null;
+    cliente = aCliente(m[0], id);
   } else {
     const { data: j } = await supabase.from("jugadores").select("*").eq("id", id).maybeSingle();
     if (!j) return null;
     cliente = aCliente(j as Fila, id);
-    const { data: ins } = await supabase.from("torneo_inscripciones").select("*").eq("jugador_id", id);
-    filas = (ins ?? []) as Fila[];
+    clave = claveParticipante(j as Fila);
   }
+
+  const { data: todos } = await supabase.from("torneo_participantes").select("*");
+  const filas = ((todos ?? []) as Fila[]).filter((p) => claveParticipante(p) === clave);
 
   const { data: torneos } = await supabase.from("torneos").select("id,nombre,fecha");
   const mapa = new Map((torneos ?? []).map((t: Fila) => [String(t.id), t]));
@@ -86,7 +88,7 @@ export async function obtenerCliente(id: string): Promise<{ cliente: Cliente; pa
       fecha: t ? str(t.fecha) : null,
       puesto: str(f.puesto),
       estado_pago: str(f.estado_pago),
-      monto_pagado: typeof f.monto_pagado === "number" ? f.monto_pagado : null,
+      monto_pagado: f.monto_pagado == null ? null : Number(f.monto_pagado),
     };
   });
   return { cliente, participaciones };
