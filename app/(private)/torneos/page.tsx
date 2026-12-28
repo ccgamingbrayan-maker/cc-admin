@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ModuleShell } from "../components/module-shell";
 import { createClient } from "@/lib/supabase/server";
 import { marcarPagado, marcarTodosPagados, eliminarTorneo } from "./actions";
@@ -33,6 +34,9 @@ export default async function TorneosPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/torneos/${id}/reparto`} className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:border-cyan-500">
+                    Reparto y rifa
+                  </Link>
                   {pendientes.length > 0 ? (
                     <form action={marcarTodosPagados}>
                       <input type="hidden" name="torneo_id" value={id} />
