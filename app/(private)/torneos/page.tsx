@@ -1,6 +1,7 @@
 import { ModuleShell } from "../components/module-shell";
 import { createClient } from "@/lib/supabase/server";
-import { marcarPagado, marcarTodosPagados } from "./actions";
+import { marcarPagado, marcarTodosPagados, eliminarTorneo } from "./actions";
+import { DeleteTorneoButton } from "./delete-button";
 
 export const dynamic = "force-dynamic";
 
@@ -31,15 +32,21 @@ export default async function TorneosPage() {
                     Inscripción {cop(costo)} · Pozo {cop(Number(t.pozo_premios ?? 0))} · Por cobrar {cop(pendientes.length * costo)}
                   </p>
                 </div>
-                {pendientes.length > 0 ? (
-                  <form action={marcarTodosPagados}>
+                <div className="flex flex-wrap items-center gap-2">
+                  {pendientes.length > 0 ? (
+                    <form action={marcarTodosPagados}>
+                      <input type="hidden" name="torneo_id" value={id} />
+                      <input type="hidden" name="costo" value={costo} />
+                      <button className="rounded-lg bg-cyan-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400">
+                        Marcar todos pagados
+                      </button>
+                    </form>
+                  ) : null}
+                  <form action={eliminarTorneo}>
                     <input type="hidden" name="torneo_id" value={id} />
-                    <input type="hidden" name="costo" value={costo} />
-                    <button className="rounded-lg bg-cyan-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400">
-                      Marcar todos pagados
-                    </button>
+                    <DeleteTorneoButton nombre={String(t.nombre ?? id)} />
                   </form>
-                ) : null}
+                </div>
               </div>
 
               <ul className="mt-4 divide-y divide-slate-800">
